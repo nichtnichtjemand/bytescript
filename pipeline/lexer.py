@@ -38,7 +38,7 @@ def tokenize_line(line: str):
     final_tokens = []
 
     for token in tokens:
-        final_tokens.append(str(tokenize_token(token)))
+        final_tokens.append(tokenize_token(token))
 
     return final_tokens
 
@@ -61,6 +61,3 @@ def tokenize_token(token: str):
 
         case _:
             return Token("UNKNOWN", token)
-
-
-print(tokenize(Path("testfile.by")))
