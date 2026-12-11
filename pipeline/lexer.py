@@ -1,7 +1,9 @@
+import re
 import shlex
 from pathlib import Path
 
 import read
+from tokenclass import Token
 
 
 def tokenize(path: Path):
@@ -18,16 +20,47 @@ def tokenize(path: Path):
 
 
 def tokenize_line(line: str):
-    tokens = []
     line = line.strip()
     if "#" in line:
         line = str(line.split("#")[0])
     if line == "":
         return []
 
-    tokens = shlex.split(line)
+    line = line.replace("(", " ( ")
+    line = line.replace(")", " ) ")
+    line = line.replace('"', ' " ')
 
-    return tokens
+    while "  " in line:
+        line = line.replace("  ", " ")
+
+    tokens = shlex.split(line, posix=False)
+
+    final_tokens = []
+
+    for token in tokens:
+        final_tokens.append(str(tokenize_token(token)))
+
+    return final_tokens
+
+
+def tokenize_token(token: str):
+    match token:
+        case "=":
+            return Token("SET", token)
+        case token if token.startswith('"'):
+            new_token = token.replace('"', "")
+            return Token("STRING", new_token)
+        case "print":
+            return Token("PRINT", token)
+        case "(":
+            return Token("STARTBRACKET", token)
+        case ")":
+            return Token("ENDBRACKET", token)
+        case token if re.fullmatch(r"^[a-zA-Z0-9]+$", token):
+            return Token("NAME", token)
+
+        case _:
+            return Token("UNKNOWN", token)
 
 
 print(tokenize(Path("testfile.by")))

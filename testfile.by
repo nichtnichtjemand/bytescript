@@ -1,4 +1,4 @@
 
 
-console.log( "hello from bytescript!" )
+print("hello from bytescript!")
 test = "hi there"
