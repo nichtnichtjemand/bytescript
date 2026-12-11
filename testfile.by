@@ -1,4 +1,3 @@
 
-
-print("hello from bytescript!")
-test = "hi there"
+test = "hello world!"
+print(test)

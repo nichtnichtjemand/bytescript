@@ -9,9 +9,9 @@ class Parser:
     def _current(self) -> tokenclass.Token | None:
         return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
-    def eat(self, expected):
+    def eat(self, expected: list | str):
         token = self._current()
-        if token and (token.token_type == expected):
+        if token and (token.token_type in expected):
             self.pos += 1
             return token
         token_type = token.token_type if token else "None"
@@ -36,9 +36,14 @@ class Parser:
     def _parse_print(self):
         self.eat("PRINT")
         self.eat("STARTBRACKET")
-        content = self.eat("STRING").content
+        content = self.eat(["STRING", "NAME"])
+        if content.token_type == "NAME":
+            final = {"type": "variable", "value": content.content}
+        else:
+            final = {"type": "string", "value": content.content}
+
         self.eat("ENDBRACKET")
-        return {"type": "print", "content": content}
+        return {"type": "print", "content": final}
 
     def _parse_assign(self):
         name = self.eat("NAME").content

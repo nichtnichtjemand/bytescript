@@ -18,4 +18,15 @@ class Interpreter:
         self.variables[command["content"][0]] = command["content"][1]
 
     def _print(self, command):
-        print(command["content"])
+        content = self._get_content(command)
+        print(content)
+
+    def _get_content(self, command):
+        type = command["content"]["type"]
+        value = command["content"]["value"]
+
+        match type:
+            case "string":
+                return value
+            case "variable":
+                return self.variables[value]
