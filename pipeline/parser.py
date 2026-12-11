@@ -5,7 +5,6 @@ class Parser:
     def __init__(self, tokens):
         self.tokens = tokens
         self.pos = 0
-        self.current_eat = ""
 
     def _current(self) -> tokenclass.Token | None:
         return self.tokens[self.pos] if self.pos < len(self.tokens) else None
@@ -32,15 +31,17 @@ class Parser:
                 case _:
                     raise SyntaxError(f"Unknown token type: {token_type}")
 
+        return ast
+
     def _parse_print(self):
         self.eat("PRINT")
         self.eat("STARTBRACKET")
-        content = self.eat("STRING")
+        content = self.eat("STRING").content
         self.eat("ENDBRACKET")
         return {"type": "print", "content": content}
 
     def _parse_assign(self):
-        name = self.eat("NAME")
+        name = self.eat("NAME").content
         self.eat("SET")
-        value = self.eat("STRING")
+        value = self.eat("STRING").content
         return {"type": "set", "content": [name, value]}
