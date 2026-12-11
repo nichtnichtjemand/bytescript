@@ -26,7 +26,7 @@ class Interpreter:
         value = command["content"]["value"]
 
         match type:
-            case "string":
+            case "string" | "int":
                 return value
             case "variable":
                 return self.variables[value]

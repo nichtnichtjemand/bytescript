@@ -50,6 +50,8 @@ def tokenize_token(token: str):
         case token if token.startswith('"'):
             new_token = token.replace('"', "")
             return Token("STRING", new_token)
+        case token if re.fullmatch(r"^-?\d+$", token):
+            return Token("INT", token)
         case "print":
             return Token("PRINT", token)
         case "(":

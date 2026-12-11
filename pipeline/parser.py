@@ -36,7 +36,7 @@ class Parser:
     def _parse_print(self):
         self.eat("PRINT")
         self.eat("STARTBRACKET")
-        content = self.eat(["STRING", "NAME"])
+        content = self.eat(["STRING", "INT", "NAME"])
         if content.token_type == "NAME":
             final = {"type": "variable", "value": content.content}
         else:
@@ -48,5 +48,5 @@ class Parser:
     def _parse_assign(self):
         name = self.eat("NAME").content
         self.eat("SET")
-        value = self.eat("STRING").content
+        value = self.eat(["STRING", "INT"]).content
         return {"type": "set", "content": [name, value]}
