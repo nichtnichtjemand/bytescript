@@ -1,10 +1,10 @@
 from pathlib import Path
 
 import interpreter as i
-import lexer
+import lexer as l
 import parser as p
 
-tokens = lexer.tokenize(Path("testfile.by"))
+tokens = l.tokenize(Path("testfile.by"))
 
 parser = p.Parser(tokens)
 

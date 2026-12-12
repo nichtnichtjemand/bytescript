@@ -1,0 +1,3 @@
+printedtext = "Hello from testfile2"
+
+print(printedtext)

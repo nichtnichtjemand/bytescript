@@ -1,4 +1,4 @@
-import tokenclass
+from . import tokenclass
 
 
 class Parser:

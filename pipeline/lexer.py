@@ -1,7 +1,7 @@
 from pathlib import Path
 
-import read
-from tokenclass import Token
+from . import read
+from .tokenclass import Token
 
 SINGLE_CHARS = {
     "=": "SET",
