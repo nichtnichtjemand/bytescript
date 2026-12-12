@@ -7,5 +7,3 @@ print("test 2!")
 number = 3
 print(4)
 print(number)
-
-print("this should be 7" + 4+3)
