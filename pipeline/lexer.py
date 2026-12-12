@@ -12,6 +12,13 @@ SINGLE_CHARS = {
     "*": "MUL",
     "/": "DIV",
 }
+KEYWORDS = {
+    "print": "PRINT",
+    "False": "FALSE",
+    "True": "TRUE",
+    "and": "AND",
+    "or": "OR",
+}
 
 
 def tokenize(path: Path) -> list[Token]:
@@ -55,7 +62,8 @@ def tokenize(path: Path) -> list[Token]:
             while i < len(code) and (code[i].isalnum() or code[i] == "_"):
                 i += 1
             word = code[start:i]
-            kind = "PRINT" if word == "print" else "NAME"
+            kind = KEYWORDS.get(word, "NAME")
+
             tokens.append(Token(kind, word))
             continue
 

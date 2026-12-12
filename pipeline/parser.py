@@ -47,16 +47,30 @@ class Parser:
         return {"type": "set", "content": [name, content]}
 
     def _parse_term(self, end_tokens=None):
-        tokens = [self.eat(["INT", "NAME", "STRING"])]
-        operators = ["PLUS", "MINUS", "MUL", "DIV"]
+        types = [
+            "INT",
+            "NAME",
+            "STRING",
+            "TRUE",
+            "FALSE",
+            "STARTBRACKET",
+            "ENDBRACKET",
+            "PLUS",
+            "MINUS",
+            "MUL",
+            "DIV",
+            "AND",
+            "OR",
+        ]
+        tokens = [self.eat(types)]
 
         while True:
             current = self._current()
-            if current is None or current.token_type not in operators:
+            if current is None or current.token_type not in types:
                 break
             if end_tokens and current.token_type in end_tokens:
                 break
-            tokens.append(self.eat(operators))
-            tokens.append(self.eat(["INT", "NAME", "STRING"]))
+            tokens.append(self.eat(types))
+            tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}

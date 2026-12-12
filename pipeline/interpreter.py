@@ -37,7 +37,16 @@ class Interpreter:
                 term_parts.append(repr(self.variables[token.content]))
             elif token.token_type == "STRING":
                 term_parts.append(repr(token.content))
+            elif token.token_type == "TRUE":
+                term_parts.append("True")
+            elif token.token_type == "FALSE":
+                term_parts.append("False")
+            elif token.token_type == "AND":
+                term_parts.append("and")
+            elif token.token_type == "OR":
+                term_parts.append("or")
             else:
                 term_parts.append(str(token.content))
+            term_parts.append(" ")
 
         return eval("".join(term_parts))

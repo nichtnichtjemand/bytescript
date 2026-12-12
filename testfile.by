@@ -7,3 +7,6 @@ print("test 2!")
 number = 3 + 5 / 3
 print(4)
 print(number)
+
+testbool = ((True or False) and False or True and (False or False)) or (True and (False or (True and False or True)) and False)
+print(testbool)

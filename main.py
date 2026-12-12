@@ -15,8 +15,10 @@ def main():
                 print("File is not a valid file.")
                 time.sleep(5)
             tokens = lexer.tokenize(path)
+            print(tokens)
             p = parser.Parser(tokens)
             ast = p.parse()
+            print(ast)
             i = interpreter.Interpreter(ast)
             i.run()
 
