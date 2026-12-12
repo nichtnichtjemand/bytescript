@@ -45,6 +45,8 @@ class Interpreter:
                 term_parts.append("and")
             elif token.token_type == "OR":
                 term_parts.append("or")
+            elif token.token_type == "NOT":
+                term_parts.append("not")
             else:
                 term_parts.append(str(token.content))
             term_parts.append(" ")

@@ -11,6 +11,7 @@ SINGLE_CHARS = {
     "-": "MINUS",
     "*": "MUL",
     "/": "DIV",
+    "!": "NOT",
 }
 KEYWORDS = {
     "print": "PRINT",
@@ -18,6 +19,7 @@ KEYWORDS = {
     "True": "TRUE",
     "and": "AND",
     "or": "OR",
+    "not": "NOT",
 }
 
 

@@ -61,6 +61,7 @@ class Parser:
             "DIV",
             "AND",
             "OR",
+            "NOT",
         ]
         tokens = [self.eat(types)]
 
@@ -70,7 +71,6 @@ class Parser:
                 break
             if end_tokens and current.token_type in end_tokens:
                 break
-            tokens.append(self.eat(types))
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}
