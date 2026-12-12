@@ -6,3 +6,6 @@ class Token:
 
     def __str__(self):
         return f"[{self.token_type}] {self.content}"
+
+    def __repr__(self) -> str:
+        return f"[{self.token_type}] {self.content}"

@@ -1,7 +1,11 @@
+import tokenclass
+
+
 class Interpreter:
-    def __init__(self, ast: list):
+    def __init__(self, ast: list, quiet: bool = False):
         self.ast = ast
         self.variables = {}
+        self.quiet = quiet
 
     def run(self):
         ast = self.ast
@@ -15,18 +19,25 @@ class Interpreter:
                     raise SyntaxError(f"Unknown command: {command['type']}")
 
     def _set(self, command):
-        self.variables[command["content"][0]] = command["content"][1]
+        var_name = command["content"][0]
+        value = self._evaluate_term(command["content"][1]["value"])
+        self.variables[var_name] = value
 
     def _print(self, command):
-        content = self._get_content(command)
-        print(content)
+        content = self._evaluate_term(command["content"]["value"])
+        if not self.quiet:
+            print(content)
 
-    def _get_content(self, command):
-        type = command["content"]["type"]
-        value = command["content"]["value"]
+    def _evaluate_term(self, tokens: list[tokenclass.Token]):
+        term_parts = []
+        for token in tokens:
+            if token.token_type == "NAME":
+                if token.content not in self.variables:
+                    raise NameError(f"Variable '{token.content}' is not defined.")
+                term_parts.append(repr(self.variables[token.content]))
+            elif token.token_type == "STRING":
+                term_parts.append(repr(token.content))
+            else:
+                term_parts.append(str(token.content))
 
-        match type:
-            case "string" | "int":
-                return value
-            case "variable":
-                return self.variables[value]
+        return eval("".join(term_parts))

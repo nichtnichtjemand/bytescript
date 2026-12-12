@@ -36,17 +36,27 @@ class Parser:
     def _parse_print(self):
         self.eat("PRINT")
         self.eat("STARTBRACKET")
-        content = self.eat(["STRING", "INT", "NAME"])
-        if content.token_type == "NAME":
-            final = {"type": "variable", "value": content.content}
-        else:
-            final = {"type": "string", "value": content.content}
-
+        content = self._parse_term(end_tokens=["ENDBRACKET"])
         self.eat("ENDBRACKET")
-        return {"type": "print", "content": final}
+        return {"type": "print", "content": content}
 
     def _parse_assign(self):
         name = self.eat("NAME").content
         self.eat("SET")
-        value = self.eat(["STRING", "INT"]).content
-        return {"type": "set", "content": [name, value]}
+        content = self._parse_term()
+        return {"type": "set", "content": [name, content]}
+
+    def _parse_term(self, end_tokens=None):
+        tokens = [self.eat(["INT", "NAME", "STRING"])]
+        operators = ["PLUS", "MINUS", "MUL", "DIV"]
+
+        while True:
+            current = self._current()
+            if current is None or current.token_type not in operators:
+                break
+            if end_tokens and current.token_type in end_tokens:
+                break
+            tokens.append(self.eat(operators))
+            tokens.append(self.eat(["INT", "NAME", "STRING"]))
+
+        return {"type": "term", "value": tokens}
