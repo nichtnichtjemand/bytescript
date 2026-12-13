@@ -7,6 +7,8 @@ from pathlib import Path
 
 from pipeline import interpreter, lexer, parser
 
+VERSION = "0.5.0"
+
 
 def main():
     pause = True
@@ -32,11 +34,24 @@ def main():
         action="store_true",
         help="Don't pause with input() when program ends.",
     )
+    arg_parser.add_argument(
+        "--version",
+        "-v",
+        dest="version",
+        action="store_true",
+        help="Show the installed version.",
+    )
 
     args = arg_parser.parse_args()
 
     if args.nopause:
         pause = False
+
+    if args.version:
+        print(VERSION)
+        if pause:
+            input("Press enter to exit...")
+        return
 
     if args.registerfileextension:
         register_file_association()
