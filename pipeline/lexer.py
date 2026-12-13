@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from . import read
+from . import errors, read
 from .tokenclass import Token
 
 SINGLE_CHARS = {
@@ -23,11 +23,16 @@ KEYWORDS = {
 }
 
 
-def tokenize(path: Path) -> list[Token]:
-    code = read.read_file(path)
+def tokenize(path: Path | None = None, code: str | None = None) -> list[Token]:
+    if not path and not code:
+        raise errors.LexerError("Neither path nor code given")
+    if path:
+        code = read.read_file(path)
     tokens = []
     i = 0
     line = 1
+
+    assert code is not None
 
     while i < len(code):
         char = code[i]
