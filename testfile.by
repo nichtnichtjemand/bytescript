@@ -1,9 +1,14 @@
 print("Ran from testfile1.by")
+
 # This is a comment which isn't noticable when running
+
 print("Next should be 3")
+
 print(1 + 2)
+
 print("Next should be True")
 print(True or False)
 print(((((True and False) or ((False or True))))))
+
 print("Next should be 23")
 print(5+4+6/3*7)
