@@ -1,7 +1,7 @@
 [project]
 name = "bytescript"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.5.0"
+description = "The lexer, parser and interpreter for the Bytescript programming language."
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
