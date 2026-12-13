@@ -36,6 +36,7 @@ class Parser:
     def _parse_print(self):
         self.eat("PRINT")
         self.eat("STARTBRACKET")
+
         content = self._parse_term(end_tokens=["ENDBRACKET"])
         self.eat("ENDBRACKET")
         return {"type": "print", "content": content}
@@ -63,14 +64,20 @@ class Parser:
             "OR",
             "NOT",
         ]
-        tokens = [self.eat(types)]
+        tokens = []
+
+        open = 0
 
         while True:
             current = self._current()
             if current is None or current.token_type not in types:
                 break
-            if end_tokens and current.token_type in end_tokens:
+            if current.token_type == "STARTBRACKET":
+                open += 1
+            if end_tokens and current.token_type in end_tokens and open == 0:
                 break
+            if current.token_type == "ENDBRACKET":
+                open -= 1
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}

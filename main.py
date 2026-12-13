@@ -9,16 +9,15 @@ def main():
     try:
         if len(sys.argv) > 1:
             path = sys.argv[1]
+
             print("Running: " + path)
             path = Path(path)
             if not path.is_file:
                 print("File is not a valid file.")
                 time.sleep(5)
             tokens = lexer.tokenize(path)
-            print(tokens)
             p = parser.Parser(tokens)
             ast = p.parse()
-            print(ast)
             i = interpreter.Interpreter(ast)
             i.run()
 
