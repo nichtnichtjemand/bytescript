@@ -3,12 +3,14 @@ import ctypes
 import sys
 import time
 import winreg
+from ctypes import wintypes
 from pathlib import Path
 
 from pipeline import interpreter, lexer, parser
 
 
 def main():
+    set_console_icon()
     arg_parser = argparse.ArgumentParser(
         description="ByteScript Interpreter: Run .by source files."
     )
@@ -85,6 +87,50 @@ def register_file_association():
 
     except Exception as e:  # noqa: BLE001
         print(f"Error while registering in Registry: {e}")
+
+
+def set_console_icon() -> None:
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return
+
+    try:
+        kernel32 = ctypes.windll.kernel32
+        user32 = ctypes.windll.user32
+
+        kernel32.GetConsoleWindow.restype = wintypes.HWND
+        kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+        kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+
+        user32.LoadIconW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR]
+        user32.LoadIconW.restype = wintypes.HICON
+        user32.SendMessageW.argtypes = [
+            wintypes.HWND,
+            wintypes.UINT,
+            wintypes.WPARAM,
+            wintypes.LPARAM,
+        ]
+        user32.SendMessageW.restype = wintypes.LPARAM
+
+        hwnd = kernel32.GetConsoleWindow()
+        if not hwnd:
+            return
+
+        hinstance = kernel32.GetModuleHandleW(None)
+
+        hicon = None
+        for res_id in (1, 101):
+            hicon = user32.LoadIconW(hinstance, ctypes.cast(res_id, wintypes.LPCWSTR))
+            if hicon:
+                break
+
+        if hicon:
+            WM_SETICON = 0x0080
+            ICON_SMALL = 0
+            ICON_BIG = 1
+            user32.SendMessageW(hwnd, WM_SETICON, ICON_SMALL, hicon)
+            user32.SendMessageW(hwnd, WM_SETICON, ICON_BIG, hicon)
+    except Exception:  # noqa: BLE001, S110
+        pass
 
 
 if __name__ == "__main__":

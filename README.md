@@ -3,7 +3,7 @@ A programming language!
 
 ## Build interpreter
 ```
-pyinstaller --onefile main.py --name bytescript
+pyinstaller --onefile main.py --name bytescript --icon icon.ico
 ```
 ## Use the interpreter
 You can:
