@@ -1,4 +1,4 @@
-from . import tokenclass
+from . import errors, tokenclass
 
 
 class Interpreter:
@@ -33,7 +33,9 @@ class Interpreter:
         for token in tokens:
             if token.token_type == "NAME":
                 if token.content not in self.variables:
-                    raise NameError(f"Variable '{token.content}' is not defined.")
+                    raise errors.InterpreterError(
+                        f"Variable '{token.content}' is not defined."
+                    )
                 term_parts.append(repr(self.variables[token.content]))
             elif token.token_type == "STRING":
                 term_parts.append(repr(token.content))
@@ -51,4 +53,7 @@ class Interpreter:
                 term_parts.append(str(token.content))
             term_parts.append(" ")
 
-        return eval("".join(term_parts))
+        try:
+            return eval("".join(term_parts))
+        except TypeError as e:
+            raise errors.InterpreterError(f"TypeError: {e}")

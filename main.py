@@ -1,32 +1,90 @@
+import argparse
+import ctypes
 import sys
 import time
+import winreg
 from pathlib import Path
 
 from pipeline import interpreter, lexer, parser
 
 
 def main():
-    try:
-        if len(sys.argv) > 1:
-            path = sys.argv[1]
+    arg_parser = argparse.ArgumentParser(
+        description="ByteScript Interpreter: Run .by source files."
+    )
+    arg_parser.add_argument(
+        "file",
+        nargs="?",
+        type=Path,
+        help="Path to the .by file to run.",
+    )
+    arg_parser.add_argument(
+        "--registerfileextension",
+        action="store_true",
+        help="Register .by file association in the Windows Registry.",
+    )
 
-            print("Running: " + path)
-            path = Path(path)
-            if not path.is_file:
-                print("File is not a valid file.")
-                time.sleep(5)
-            tokens = lexer.tokenize(path)
+    args = arg_parser.parse_args()
+
+    if args.registerfileextension:
+        register_file_association()
+        input("Press enter to exit...")
+        return
+
+    if args.file:
+        print(f"Running: {args.file}")
+        if not args.file.is_file():
+            print("Path is not a valid file.")
+            time.sleep(5)
+            return
+        try:
+            tokens = lexer.tokenize(args.file)
             p = parser.Parser(tokens)
             ast = p.parse()
             i = interpreter.Interpreter(ast)
             i.run()
+        except Exception as e:  # noqa: BLE001
+            print(f"An error occured: {e}")
 
-        else:
-            print("Please drag and drop a .by file onto this executable to run it.")
-            time.sleep(5)
+    else:
+        print("Please drag and drop a .by file onto this executable to run it.")
+
+    input("Press enter to exit...")
+
+
+def register_file_association():
+    if not getattr(sys, "frozen", False):
+        print("Skipped registry registration (not running as a frozen executable).")
+        return
+
+    exe_path = sys.executable
+
+    try:
+        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Classes\.by") as key:
+            winreg.SetValue(key, "", winreg.REG_SZ, "ByteScript.File")
+
+        with winreg.CreateKey(
+            winreg.HKEY_CURRENT_USER, r"Software\Classes\ByteScript.File"
+        ) as key:
+            winreg.SetValue(key, "", winreg.REG_SZ, "ByteScript Source File")
+
+        with winreg.CreateKey(
+            winreg.HKEY_CURRENT_USER, r"Software\Classes\ByteScript.File\DefaultIcon"
+        ) as key:
+            winreg.SetValue(key, "", winreg.REG_SZ, f'"{exe_path}",0')
+
+        with winreg.CreateKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Classes\ByteScript.File\shell\open\command",
+        ) as key:
+            winreg.SetValue(key, "", winreg.REG_SZ, f'"{exe_path}" "%1"')
+
+        ctypes.windll.shell32.SHChangeNotify(0x08000000, 0x0000, None, None)
+
+        print("Successfully registered .by file association in the Windows Registry.")
+
     except Exception as e:  # noqa: BLE001
-        print("An exception has occured: " + str(e))
-        time.sleep(3)
+        print(f"Error while registering in Registry: {e}")
 
 
 if __name__ == "__main__":

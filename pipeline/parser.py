@@ -1,4 +1,4 @@
-from . import tokenclass
+from . import errors, tokenclass
 
 
 class Parser:
@@ -15,7 +15,7 @@ class Parser:
             self.pos += 1
             return token
         token_type = token.token_type if token else "None"
-        raise SyntaxError(f"Unexpected type, expected: {expected}, found: {token_type}")
+        self._parse_token_error(expected, token_type)
 
     def parse(self):
         ast = []
@@ -29,7 +29,7 @@ class Parser:
                 case "NAME":
                     ast.append(self._parse_assign())
                 case _:
-                    raise SyntaxError(f"Unknown token type: {token_type}")
+                    raise errors.ParserError(f"Unknown token: {token}")
 
         return ast
 
@@ -42,7 +42,10 @@ class Parser:
         return {"type": "print", "content": content}
 
     def _parse_assign(self):
-        name = self.eat("NAME").content
+
+        name = self.eat("NAME")
+        if name:
+            name = name.content
         self.eat("SET")
         content = self._parse_term()
         return {"type": "set", "content": [name, content]}
@@ -81,3 +84,7 @@ class Parser:
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}
+
+    def _parse_token_error(self, expected, found):
+        if expected == "ENDBRACKET" and found == "None":
+            raise errors.ParserError("Bracket not closed.")
