@@ -15,6 +15,13 @@ You can:
 2. Start the .exe with a file path as parameter: `.\bytescript.exe testfile.by`
 3. Run `main.py` with the path as parameter: `uv run main.py testfile.by`
 
+## Parameters
+These parameters are available:
+- `-h` / `--help`: Shows overview about available parameters
+- `-v` / `--version`: Shows installed version
+- `--nopause`: Doesn't use input() when program ends
+- `--registerfileextension`: Registers .by in Windows Registry so it opens the interpreter automatically when opening a .by file
+
 ## Example
 ```python
 # This is a comment which gets ignored
@@ -35,13 +42,6 @@ print(boolean)
 # Output: True
 ```
 Feel free to experiment and see what else it can do!
-
-## Parameters
-These parameters are available:
-- `-h` / `--help`: Shows overview about available parameters
-- `-v` / `--version`: Shows installed version
-- `--nopause`: Doesn't use input() when program ends
-- `--registerfileextension`: Registers .by in Windows Registry so it opens the interpreter automatically when opening a .by file
 
 ## Contributing
 Feel free to create issues or PRs when finding a bug or something else, every contribution is appreciated!
