@@ -16,7 +16,7 @@ class Interpreter:
                 case "print":
                     self._print(command)
                 case _:
-                    raise SyntaxError(f"Unknown command: {command['type']}")
+                    raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
     def _set(self, command):
         var_name = command["content"][0]
@@ -30,11 +30,12 @@ class Interpreter:
 
     def _evaluate_term(self, tokens: list[tokenclass.Token]):
         term_parts = []
+        token = tokenclass.Token("UNKNOWN", "UNKNOWN")
         for token in tokens:
             if token.token_type == "NAME":
                 if token.content not in self.variables:
                     raise errors.InterpreterError(
-                        f"Variable '{token.content}' is not defined."
+                        f"Variable '{token.content}' is not defined.", token
                     )
                 term_parts.append(repr(self.variables[token.content]))
             elif token.token_type == "STRING":
@@ -56,4 +57,4 @@ class Interpreter:
         try:
             return eval("".join(term_parts))
         except TypeError as e:
-            raise errors.InterpreterError(f"TypeError: {e}")
+            raise errors.InterpreterError(f"TypeError: {e}", token)

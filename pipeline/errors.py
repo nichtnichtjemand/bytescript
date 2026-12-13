@@ -6,8 +6,12 @@ class LangError(Exception):
         self.message = message
         self.token = token
         super().__init__(self.format_error())
+        self.token = token
 
     def format_error(self):
+        if self.token:
+            line = self.token.line
+            return f"[Line {line}] {self.message}"
         return self.message
 
 

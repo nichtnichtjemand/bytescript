@@ -29,7 +29,7 @@ class Parser:
                 case "NAME":
                     ast.append(self._parse_assign())
                 case _:
-                    raise errors.ParserError(f"Unknown token: {token}")
+                    raise errors.ParserError(f"Unknown token: {token}", token)
 
         return ast
 

@@ -46,7 +46,7 @@ def main():
             i = interpreter.Interpreter(ast)
             i.run()
         except Exception as e:  # noqa: BLE001
-            print(f"An error occured: {e}")
+            print(f"Error: {e}")
 
     else:
         print("Please drag and drop a .by file onto this executable to run it.")

@@ -27,11 +27,14 @@ def tokenize(path: Path) -> list[Token]:
     code = read.read_file(path)
     tokens = []
     i = 0
+    line = 1
 
     while i < len(code):
         char = code[i]
 
         if char.isspace():
+            if char == "\n":
+                line += 1
             i += 1
             continue
 
@@ -45,7 +48,7 @@ def tokenize(path: Path) -> list[Token]:
             start = i
             while i < len(code) and code[i] != '"':
                 i += 1
-            tokens.append(Token("STRING", code[start:i]))
+            tokens.append(Token("STRING", code[start:i], line))
             i += 1
             continue
 
@@ -56,7 +59,7 @@ def tokenize(path: Path) -> list[Token]:
             i += 1
             while i < len(code) and code[i].isdigit():
                 i += 1
-            tokens.append(Token("INT", code[start:i]))
+            tokens.append(Token("INT", code[start:i], line))
             continue
 
         if char.isalpha() or char == "_":
@@ -66,15 +69,15 @@ def tokenize(path: Path) -> list[Token]:
             word = code[start:i]
             kind = KEYWORDS.get(word, "NAME")
 
-            tokens.append(Token(kind, word))
+            tokens.append(Token(kind, word, line))
             continue
 
         if char in SINGLE_CHARS:
-            tokens.append(Token(SINGLE_CHARS[char], char))
+            tokens.append(Token(SINGLE_CHARS[char], char, line))
             i += 1
             continue
 
-        tokens.append(Token("UNKNOWN", char))
+        tokens.append(Token("UNKNOWN", char, line))
         i += 1
 
     return tokens
