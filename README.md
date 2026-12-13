@@ -6,7 +6,7 @@ A programming language!
 - uv: [Install here](https://docs.astral.sh/uv/getting-started/installation/)
 
 ## Build interpreter
-```
+```bash
 pyinstaller --onefile main.py --name bytescript --icon icon.ico
 ```
 ## Use the interpreter
