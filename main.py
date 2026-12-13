@@ -1,7 +1,6 @@
 import argparse
 import ctypes
 import sys
-import time
 import winreg
 from ctypes import wintypes
 from pathlib import Path
@@ -10,7 +9,10 @@ from pipeline import interpreter, lexer, parser
 
 
 def main():
+    pause = True
+
     set_console_icon()
+
     arg_parser = argparse.ArgumentParser(
         description="ByteScript Interpreter: Run .by source files."
     )
@@ -25,19 +27,29 @@ def main():
         action="store_true",
         help="Register .by file association in the Windows Registry.",
     )
+    arg_parser.add_argument(
+        "--nopause",
+        action="store_true",
+        help="Don't pause with input() when program ends.",
+    )
 
     args = arg_parser.parse_args()
 
+    if args.nopause:
+        pause = False
+
     if args.registerfileextension:
         register_file_association()
-        input("Press enter to exit...")
+        if pause:
+            input("Press enter to exit...")
         return
 
     if args.file:
         print(f"Running: {args.file}")
         if not args.file.is_file():
             print("Path is not a valid file.")
-            time.sleep(5)
+            if pause:
+                input("Press enter to exit...")
             return
         try:
             tokens = lexer.tokenize(args.file)
@@ -51,7 +63,8 @@ def main():
     else:
         print("Please drag and drop a .by file onto this executable to run it.")
 
-    input("Press enter to exit...")
+    if pause:
+        input("Press enter to exit...")
 
 
 def register_file_association():
