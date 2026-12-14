@@ -39,6 +39,7 @@ def tokenize(path: Path | None = None, code: str | None = None) -> list[Token]:
 
         if char.isspace():
             if char == "\n":
+                tokens.append(Token("NEWLINE", "NEWLINE", line))
                 line += 1
             i += 1
             continue

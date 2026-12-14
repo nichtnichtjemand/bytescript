@@ -23,6 +23,9 @@ class Parser:
         while self._current() is not None:
             token = self._current()
             token_type = token.token_type if token else None
+            if token_type == "NEWLINE":
+                self.eat("NEWLINE")
+                continue
             match token_type:
                 case "PRINT":
                     ast.append(self._parse_print())
@@ -81,6 +84,8 @@ class Parser:
                 break
             if current.token_type == "ENDBRACKET":
                 open -= 1
+            # if current.token_type == "NEWLINE":
+            #   break
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}
@@ -88,3 +93,4 @@ class Parser:
     def _parse_token_error(self, expected, found):
         if expected == "ENDBRACKET" and found == "None":
             raise errors.ParserError("Bracket not closed.")
+        raise errors.ParserError(f"Expected {expected}, got {found}", self._current())

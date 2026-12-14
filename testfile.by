@@ -2,6 +2,11 @@ print("Ran from testfile1.by")
 
 # This is a comment which isn't noticable when running
 
+test = 2
+nottest = 4
+print(test)
+print(nottest)
+
 print("Next should be 3")
 
 print(1 + 2)
