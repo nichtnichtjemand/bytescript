@@ -1,4 +1,4 @@
-print("Ran from testfile1.by")
+print("Ran from testfile.by")
 
 # This is a comment which isn't noticable when running
 
@@ -18,6 +18,6 @@ print(((((True and False) or ((False or True))))))
 print("Next should be 23")
 print(5+4+6/3*7)
 
-input("hi")
+age = input("your age: ")
 
-print(input("Hello! "))
+print("Hello, you are " + age + " years old.")
