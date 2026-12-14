@@ -42,6 +42,11 @@ def main():
         action="store_true",
         help="Show the installed version.",
     )
+    arg_parser.add_argument(
+        "--errors",
+        action="store_true",
+        help="Shows directly raw errors instead of parsing them.",
+    )
 
     args = arg_parser.parse_args()
 
@@ -67,14 +72,25 @@ def main():
             if pause:
                 input("Press enter to exit...")
             return
-        try:
+
+        def run():
             tokens = lexer.tokenize(args.file)
             p = parser.Parser(tokens)
             ast = p.parse()
             i = interpreter.Interpreter(ast)
             i.run()
-        except Exception as e:  # noqa: BLE001
-            print(f"Error: {e}")
+
+        if args.errors:
+            run()
+        else:
+            try:
+                tokens = lexer.tokenize(args.file)
+                p = parser.Parser(tokens)
+                ast = p.parse()
+                i = interpreter.Interpreter(ast)
+                i.run()
+            except Exception as e:  # noqa: BLE001
+                print(f"Error: {e}")
 
     else:
         print("Please drag and drop a .by file onto this executable to run it.")

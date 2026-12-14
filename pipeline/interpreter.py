@@ -15,6 +15,8 @@ class Interpreter:
                     self._set(command)
                 case "print":
                     self._print(command)
+                case "input":
+                    self._input(command)
                 case _:
                     raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
@@ -28,10 +30,22 @@ class Interpreter:
         if not self.quiet:
             print(content)
 
+    def _input(self, command):
+        content = self._evaluate_term(command["value"]["value"])
+        return input(content)
+
     def _evaluate_term(self, tokens: list[tokenclass.Token]):
         term_parts = []
         token = tokenclass.Token("UNKNOWN", "UNKNOWN")
-        for token in tokens:
+
+        for item in tokens:
+            if isinstance(item, dict) and item.get("type") == "input":
+                user_input = self._input(item)
+                term_parts.append(repr(user_input))
+                term_parts.append(" ")
+                continue
+
+            token = item
             if token.token_type == "NAME":
                 if token.content not in self.variables:
                     raise errors.InterpreterError(
@@ -53,6 +67,9 @@ class Interpreter:
             else:
                 term_parts.append(str(token.content))
             term_parts.append(" ")
+
+        if not term_parts:
+            return ""
 
         try:
             return eval("".join(term_parts))

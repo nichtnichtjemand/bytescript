@@ -17,3 +17,7 @@ print(((((True and False) or ((False or True))))))
 
 print("Next should be 23")
 print(5+4+6/3*7)
+
+input("hi")
+
+print(input("Hello! "))

@@ -29,6 +29,8 @@ class Parser:
             match token_type:
                 case "PRINT":
                     ast.append(self._parse_print())
+                case "INPUT":
+                    ast.append(self._parse_input())
                 case "NAME":
                     ast.append(self._parse_assign())
                 case _:
@@ -69,6 +71,7 @@ class Parser:
             "AND",
             "OR",
             "NOT",
+            "INPUT",
         ]
         tokens = []
 
@@ -84,8 +87,9 @@ class Parser:
                 break
             if current.token_type == "ENDBRACKET":
                 open -= 1
-            # if current.token_type == "NEWLINE":
-            #   break
+            if current.token_type == "INPUT":
+                tokens.append(self._parse_input())
+                continue
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}
@@ -94,3 +98,10 @@ class Parser:
         if expected == "ENDBRACKET" and found == "None":
             raise errors.ParserError("Bracket not closed.")
         raise errors.ParserError(f"Expected {expected}, got {found}", self._current())
+
+    def _parse_input(self):
+        self.eat("INPUT")
+        self.eat("STARTBRACKET")
+        content = self._parse_term(end_tokens=["ENDBRACKET"])
+        self.eat("ENDBRACKET")
+        return {"type": "input", "value": content}
