@@ -3,4 +3,4 @@ while not (test == 5) {
     print(test)
     test = test + 1
 }
-print("Fertig!")
+print("Done!")
