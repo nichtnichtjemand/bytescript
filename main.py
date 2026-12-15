@@ -7,7 +7,7 @@ from pathlib import Path
 
 from pipeline import interpreter, lexer, parser
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 
 
 def main():
