@@ -23,6 +23,7 @@ ALL_TOKENS = [
     "INT",
     "NAME",
     "UNKNOWN",
+    "IS",
 ]
 
 
@@ -101,6 +102,7 @@ class Parser:
             "OR",
             "NOT",
             "INPUT",
+            "IS",
         ]
         tokens = []
 
@@ -140,7 +142,6 @@ class Parser:
         condition = self._parse_term()
         self.eat("STARTBRACE")
 
-        # Parst den gesamten Inhalt bis zur schließenden Klammer
         body = self.parse(stop_at="ENDBRACE")
 
         self.eat("ENDBRACE")

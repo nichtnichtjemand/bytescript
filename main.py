@@ -66,7 +66,6 @@ def main():
         return
 
     if args.file:
-        print(f"Running: {args.file}")
         if not args.file.is_file():
             print("Path is not a valid file.")
             if pause:

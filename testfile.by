@@ -1,5 +1,5 @@
+variable = 4
 
-
-if True {
+if 4 == 5 {
     print("Hello")
 }

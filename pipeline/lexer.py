@@ -83,6 +83,11 @@ def tokenize(path: Path | None = None, code: str | None = None) -> list[Token]:
             tokens.append(Token(kind, word, line))
             continue
 
+        if char == "=" and i + 1 < len(code) and code[i + 1] == "=":
+            tokens.append(Token("IS", "==", line))
+            i += 2
+            continue
+
         if char in SINGLE_CHARS:
             tokens.append(Token(SINGLE_CHARS[char], char, line))
             i += 1
