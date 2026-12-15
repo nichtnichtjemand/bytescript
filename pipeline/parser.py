@@ -37,6 +37,8 @@ class Parser:
         return self.tokens[self.pos] if self.pos < len(self.tokens) else None
 
     def eat(self, expected: list | str):
+        if isinstance(expected, str):
+            expected = [expected]
         token = self._current()
         if token and (token.token_type in expected):
             self.pos += 1
@@ -64,6 +66,8 @@ class Parser:
                     ast.append(self._parse_assign())
                 case "IF":
                     ast.append(self._parse_if())
+                case "WHILE":
+                    ast.append(self._parse_while())
                 case _:
                     raise errors.ParserError(f"Unknown token: {token}", token)
 
@@ -164,6 +168,14 @@ class Parser:
             "value": body,
             "else": else_body,
         }
+
+    def _parse_while(self):
+        self.eat("WHILE")
+        condition = self._parse_term()
+        self.eat("STARTBRACE")
+        body = self.parse(stop_at="ENDBRACE")
+        self.eat("ENDBRACE")
+        return {"type": "while", "condition": condition, "value": body}
 
     def _eat_newlines(self):
         while True:

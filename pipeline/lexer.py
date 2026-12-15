@@ -26,6 +26,7 @@ KEYWORDS = {
     "if": "IF",
     "else": "ELSE",
     "==": "IS",
+    "while": "WHILE",
 }
 
 

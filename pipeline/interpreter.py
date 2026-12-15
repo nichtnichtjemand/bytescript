@@ -17,6 +17,8 @@ class Interpreter:
                 self._input(command)
             case "if":
                 self._if(command)
+            case "while":
+                self._while(command)
             case _:
                 raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
@@ -94,3 +96,11 @@ class Interpreter:
             content = command["else"]
             for entry in content:
                 self._run_command(command=entry)
+
+    def _while(self, command):
+        parsed_condition = command["condition"]
+        content = command["value"]
+
+        while self._evaluate_term(parsed_condition["value"]):
+            for entry in content:
+                self._run_command(entry)

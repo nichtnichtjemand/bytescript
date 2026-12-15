@@ -1,7 +1,6 @@
-variable = input("If you want to get a Hello, then say 'Hello!'")
-if variable == "Hello!" {
-    print("Hello")
+test = 1
+while not (test == 5) {
+    print(test)
+    test = test + 1
 }
-else {
-    print("Bye")
-}
+print("Fertig!")
