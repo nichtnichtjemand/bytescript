@@ -25,6 +25,11 @@ ALL_TOKENS = [
     "NAME",
     "UNKNOWN",
     "IS",
+    "GREATER",
+    "LESS",
+    "GREATER_EQ",
+    "LESS_EQ",
+    "WHILE",
 ]
 
 
@@ -108,6 +113,11 @@ class Parser:
             "NOT",
             "INPUT",
             "IS",
+            "GREATER",
+            "LESS",
+            "GREATER_EQ",
+            "LESS_EQ",
+            "NOT_IS",
         ]
         tokens = []
 
