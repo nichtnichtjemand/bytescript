@@ -91,7 +91,7 @@ class Interpreter:
             for entry in content:
                 self._run_command(command=entry)
         else:
-            if not "else" in command:
+            if not command.get("else"):
                 return
             content = command["else"]
             for entry in content:
