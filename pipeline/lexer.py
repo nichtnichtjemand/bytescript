@@ -14,6 +14,14 @@ SINGLE_CHARS = {
     "!": "NOT",
     "{": "STARTBRACE",
     "}": "ENDBRACE",
+    "<": "LESS",
+    ">": "GREATER",
+}
+TWO_CHARS = {
+    "==": "IS",
+    "!=": "NOT_IS",
+    "<=": "LESS_EQ",
+    ">=": "GREATER_EQ",
 }
 KEYWORDS = {
     "print": "PRINT",
@@ -25,7 +33,6 @@ KEYWORDS = {
     "input": "INPUT",
     "if": "IF",
     "else": "ELSE",
-    "==": "IS",
     "while": "WHILE",
 }
 
@@ -85,8 +92,9 @@ def tokenize(path: Path | None = None, code: str | None = None) -> list[Token]:
             tokens.append(Token(kind, word, line))
             continue
 
-        if char == "=" and i + 1 < len(code) and code[i + 1] == "=":
-            tokens.append(Token("IS", "==", line))
+        two_char = code[i : i + 2]
+        if two_char in TWO_CHARS:
+            tokens.append(Token(TWO_CHARS[two_char], two_char, line))
             i += 2
             continue
 
