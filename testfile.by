@@ -1,23 +1,5 @@
-print("Ran from testfile.by")
 
-# This is a comment which isn't noticable when running
 
-test = 2
-nottest = 4
-print(test)
-print(nottest)
-
-print("Next should be 3")
-
-print(1 + 2)
-
-print("Next should be True")
-print(True or False)
-print(((((True and False) or ((False or True))))))
-
-print("Next should be 23")
-print(5+4+6/3*7)
-
-age = input("your age: ")
-
-print("Hello, you are " + age + " years old.")
+if True {
+    print("Hello")
+}

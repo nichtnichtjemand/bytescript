@@ -1,5 +1,30 @@
 from . import errors, tokenclass
 
+ALL_TOKENS = [
+    "SET",
+    "STARTBRACKET",
+    "ENDBRACKET",
+    "PLUS",
+    "MINUS",
+    "MUL",
+    "DIV",
+    "NOT",
+    "STARTBRACE",
+    "ENDBRACE",
+    "PRINT",
+    "FALSE",
+    "TRUE",
+    "AND",
+    "OR",
+    "INPUT",
+    "IF",
+    "NEWLINE",
+    "STRING",
+    "INT",
+    "NAME",
+    "UNKNOWN",
+]
+
 
 class Parser:
     def __init__(self, tokens):
@@ -17,12 +42,14 @@ class Parser:
         token_type = token.token_type if token else "None"
         self._parse_token_error(expected, token_type)
 
-    def parse(self):
+    def parse(self, stop_at=None):
         ast = []
 
         while self._current() is not None:
             token = self._current()
             token_type = token.token_type if token else None
+            if token_type == stop_at:
+                break
             if token_type == "NEWLINE":
                 self.eat("NEWLINE")
                 continue
@@ -33,6 +60,8 @@ class Parser:
                     ast.append(self._parse_input())
                 case "NAME":
                     ast.append(self._parse_assign())
+                case "IF":
+                    ast.append(self._parse_if())
                 case _:
                     raise errors.ParserError(f"Unknown token: {token}", token)
 
@@ -105,3 +134,14 @@ class Parser:
         content = self._parse_term(end_tokens=["ENDBRACKET"])
         self.eat("ENDBRACKET")
         return {"type": "input", "value": content}
+
+    def _parse_if(self):
+        self.eat("IF")
+        condition = self._parse_term()
+        self.eat("STARTBRACE")
+
+        # Parst den gesamten Inhalt bis zur schließenden Klammer
+        body = self.parse(stop_at="ENDBRACE")
+
+        self.eat("ENDBRACE")
+        return {"type": "if", "condition": condition, "value": body}

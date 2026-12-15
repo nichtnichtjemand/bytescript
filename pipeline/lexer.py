@@ -12,6 +12,8 @@ SINGLE_CHARS = {
     "*": "MUL",
     "/": "DIV",
     "!": "NOT",
+    "{": "STARTBRACE",
+    "}": "ENDBRACE",
 }
 KEYWORDS = {
     "print": "PRINT",
@@ -21,6 +23,8 @@ KEYWORDS = {
     "or": "OR",
     "not": "NOT",
     "input": "INPUT",
+    "if": "IF",
+    "==": "IS",
 }
 
 

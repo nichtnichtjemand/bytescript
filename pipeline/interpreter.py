@@ -7,18 +7,23 @@ class Interpreter:
         self.variables = {}
         self.quiet = quiet
 
+    def _run_command(self, command):
+        match command["type"]:
+            case "set":
+                self._set(command)
+            case "print":
+                self._print(command)
+            case "input":
+                self._input(command)
+            case "if":
+                self._if(command)
+            case _:
+                raise errors.InterpreterError(f"Unknown command: {command['type']}")
+
     def run(self):
         ast = self.ast
         for command in ast:
-            match command["type"]:
-                case "set":
-                    self._set(command)
-                case "print":
-                    self._print(command)
-                case "input":
-                    self._input(command)
-                case _:
-                    raise errors.InterpreterError(f"Unknown command: {command['type']}")
+            self._run_command(command)
 
     def _set(self, command):
         var_name = command["content"][0]
@@ -75,3 +80,13 @@ class Interpreter:
             return eval("".join(term_parts))
         except TypeError as e:
             raise errors.InterpreterError(f"TypeError: {e}", token)
+
+    def _if(self, command):
+        parsed_condition = command["condition"]
+        content = command["value"]
+        condition = self._evaluate_term(parsed_condition["value"])
+        if condition:
+            for entry in content:
+                self._run_command(command=entry)
+        else:
+            pass
