@@ -16,7 +16,7 @@ def main():
     set_console_icon()
 
     arg_parser = argparse.ArgumentParser(
-        description="ByteScript Interpreter: Tokenizes, parses and runs .by ByteScript files\nLook at the code here: https://github.com/nichtnichtjemand/bytescript.\n\nMade by nichtnichtjemand.",
+        description="ByteScript Interpreter: Tokenizes, parses and runs .by ByteScript files\nLook at the code here: https://github.com/nichtnichtjemand/bytescript.\nMade by nichtnichtjemand.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     arg_parser.add_argument(
