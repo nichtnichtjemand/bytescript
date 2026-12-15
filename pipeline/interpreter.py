@@ -104,3 +104,8 @@ class Interpreter:
         while self._evaluate_term(parsed_condition["value"]):
             for entry in content:
                 self._run_command(entry)
+
+
+class ReturnSignal(Exception):
+    def __init__(self, value):
+        self.value = value

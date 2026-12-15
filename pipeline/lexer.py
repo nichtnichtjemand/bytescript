@@ -16,6 +16,7 @@ SINGLE_CHARS = {
     "}": "ENDBRACE",
     "<": "LESS",
     ">": "GREATER",
+    ",": "COMMA",
 }
 TWO_CHARS = {
     "==": "IS",
@@ -36,6 +37,7 @@ KEYWORDS = {
     "while": "WHILE",
     "str": "STR",
     "int": "INT",
+    "fn": "FUNCTION",
 }
 
 

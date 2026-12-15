@@ -1,1 +1,4 @@
-print("Hi" + str(int(4)))
+fn test(param1, param2) {
+    print("Hello from function")
+}
+test()
