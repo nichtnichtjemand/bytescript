@@ -1,5 +1,7 @@
-variable = 4
-
-if 4 == 5 {
+variable = input("If you want to get a Hello, then say 'Hello!'")
+if variable == "Hello!" {
     print("Hello")
+}
+else {
+    print("Bye")
 }

@@ -89,4 +89,8 @@ class Interpreter:
             for entry in content:
                 self._run_command(command=entry)
         else:
-            pass
+            if not "else" in command:
+                return
+            content = command["else"]
+            for entry in content:
+                self._run_command(command=entry)

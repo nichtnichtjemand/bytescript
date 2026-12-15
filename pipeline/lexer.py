@@ -24,6 +24,7 @@ KEYWORDS = {
     "not": "NOT",
     "input": "INPUT",
     "if": "IF",
+    "else": "ELSE",
     "==": "IS",
 }
 

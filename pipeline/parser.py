@@ -18,6 +18,7 @@ ALL_TOKENS = [
     "OR",
     "INPUT",
     "IF",
+    "ELSE",
     "NEWLINE",
     "STRING",
     "INT",
@@ -143,6 +144,33 @@ class Parser:
         self.eat("STARTBRACE")
 
         body = self.parse(stop_at="ENDBRACE")
-
         self.eat("ENDBRACE")
-        return {"type": "if", "condition": condition, "value": body}
+
+        else_body = None
+
+        self._eat_newlines()
+
+        next_token = self._current()
+
+        if next_token and next_token.token_type == "ELSE":
+            self.eat("ELSE")
+            self.eat("STARTBRACE")
+            else_body = self.parse(stop_at="ENDBRACE")
+            self.eat("ENDBRACE")
+
+        return {
+            "type": "if",
+            "condition": condition,
+            "value": body,
+            "else": else_body,
+        }
+
+    def _eat_newlines(self):
+        while True:
+            token = self._current()
+            if not token:
+                return
+            if token.token_type == "NEWLINE":
+                self.eat("NEWLINE")
+            else:
+                return
