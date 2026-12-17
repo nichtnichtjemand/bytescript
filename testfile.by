@@ -1,4 +1,135 @@
-fn test(text) {
-    print(text)
+# --- CONFIGURATION ---
+width = 21
+height = 12
+player_x = 10
+score = 0
+lives = 3
+game_running = True
+
+m1_x = 4
+m1_y = 1
+m2_x = 15
+m2_y = 5
+m3_x = 9
+m3_y = 9
+
+# --- MAIN GAME LOOP ---
+while game_running {
+    print("=======================")
+    print("SCORE: " + str(score) + " | LIVES: " + str(lives))
+    print("+---------------------+")
+
+    # Render all 12 rows
+    current_y = 0
+    while current_y < height {
+        row = "|"
+        x = 0
+        while x < width {
+            char = " "
+            if current_y == m1_y and x == m1_x {
+                char = "O"
+            }
+            if current_y == m2_y and x == m2_x {
+                char = "O"
+            }
+            if current_y == m3_y and x == m3_x {
+                char = "O"
+            }
+            if current_y == height - 1 and x == player_x {
+                char = "A"
+            }
+            row = row + char
+            x = x + 1
+        }
+        print(row + "|")
+        current_y = current_y + 1
+    }
+    print("+---------------------+")
+
+    # Collision detection
+    target_y = height - 1
+    hit = False
+
+    if m1_y == target_y and m1_x == player_x {
+        hit = True
+    }
+    if m2_y == target_y and m2_x == player_x {
+        hit = True
+    }
+    if m3_y == target_y and m3_x == player_x {
+        hit = True
+    }
+
+    if hit {
+        lives = lives - 1
+        print("HIT! Shield damaged!")
+        if lives <= 0 {
+            game_running = False
+        }
+    }
+
+    # Autopilot evasion
+    danger_ahead = False
+    if m1_y >= height - 3 and m1_x == player_x {
+        danger_ahead = True
+    }
+    if m2_y >= height - 3 and m2_x == player_x {
+        danger_ahead = True
+    }
+    if m3_y >= height - 3 and m3_x == player_x {
+        danger_ahead = True
+    }
+
+    if danger_ahead {
+        if player_x < width - 2 {
+            player_x = player_x + 1
+        }
+        else {
+            player_x = player_x - 1
+        }
+    }
+
+    # Move meteors down & respawn
+    m1_y = m1_y + 1
+    if m1_y >= height {
+        m1_y = 0
+        score = score + 10
+        m1_x = m1_x + 7
+        while m1_x >= width {
+            m1_x = m1_x - width
+        }
+    }
+
+    m2_y = m2_y + 1
+    if m2_y >= height {
+        m2_y = 0
+        score = score + 10
+        m2_x = m2_x + 13
+        while m2_x >= width {
+            m2_x = m2_x - width
+        }
+    }
+
+    m3_y = m3_y + 1
+    if m3_y >= height {
+        m3_y = 0
+        score = score + 10
+        m3_x = m3_x + 5
+        while m3_x >= width {
+            m3_x = m3_x - width
+        }
+    }
+
+    # Frame delay (Busy-Wait until sleep() is implemented)
+    wait = 0
+    while wait < 15000 {
+        wait = wait + 1
+    }
+
+    if score >= 500 {
+        print("YOU WIN! You survived the asteroid belt!")
+        game_running = False
+    }
 }
-test(text="Hello world 2!")
+
+print("GAME OVER! Final score: " + str(score) + " points.")

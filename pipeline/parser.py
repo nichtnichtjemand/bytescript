@@ -23,7 +23,6 @@ ALL_TOKENS = [
     "ELSE",
     "NEWLINE",
     "STRING",
-    "INT",
     "NAME",
     "UNKNOWN",
     "IS",
@@ -139,6 +138,7 @@ class Parser:
             "GREATER_EQ",
             "LESS_EQ",
             "NOT_IS",
+            "DIV",
         ]
         tokens = []
 
