@@ -4,7 +4,7 @@ from . import errors, tokenclass
 class Interpreter:
     def __init__(self, ast: list, quiet: bool = False):
         self.ast = ast
-        self.variables = {}
+        self.scopes = [{}]
         self.functions = {}
         self.quiet = quiet
 
@@ -35,7 +35,7 @@ class Interpreter:
     def _set(self, command):
         var_name = command["content"][0]
         value = self._evaluate_term(command["content"][1]["value"])
-        self.variables[var_name] = value
+        self.scopes[-1][var_name] = value
 
     def _print(self, command):
         content = self._evaluate_term(command["content"]["value"])
@@ -59,11 +59,14 @@ class Interpreter:
 
             token = item
             if token.token_type == "NAME":
-                if token.content not in self.variables:
+                for scope in reversed(self.scopes):
+                    if token.content in scope:
+                        term_parts.append(repr(scope[token.content]))
+                        break
+                else:
                     raise errors.InterpreterError(
                         f"Variable '{token.content}' is not defined.", token
                     )
-                term_parts.append(repr(self.variables[token.content]))
             elif token.token_type == "STRING":
                 term_parts.append(repr(token.content))
             elif token.token_type == "TRUE":
@@ -117,19 +120,27 @@ class Interpreter:
         self.functions[name] = {"params": params, "content": content}
 
     def _call_function(self, command):
-        print(f"command: {command}")
         name = command["name"]
+        if name not in self.functions:
+            raise errors.InterpreterError(f"Function '{name}' is not defined.")
+
+        func_def = self.functions[name]
         params = command["params"]
-        ast = []
 
-        for param in params:
-            self._run_command({"type": "set", "content": [param, params[param]]})
+        evaluated_args = {}
+        for param_name, param_term in params.items():
+            evaluated_args[param_name] = self._evaluate_term(param_term["value"])
 
-        ast.append(self.functions[name]["content"][0])
-        print(f"ast: {ast}")
+        self.scopes.append({})
 
-        for ast_command in ast:
-            self._run_command(ast_command)
+        try:
+            for param_name, val in evaluated_args.items():
+                self.scopes[-1][param_name] = val
+
+            for ast_command in func_def["content"]:
+                self._run_command(ast_command)
+        finally:
+            self.scopes.pop()
 
 
 class ReturnSignal(Exception):
