@@ -253,13 +253,17 @@ class Parser:
 
     def _parse_function_call(self, name):
         self.eat("STARTBRACKET")
-        params = []
-        while True:
-            current = self._current()
-            assert current
-            if current.token_type == "ENDBRACKET":
-                self.eat("ENDBRACKET")
+        params = {}
+        while self._current() and self._current().token_type != "ENDBRACKET":  # type: ignore
+            param = self.eat("NAME").content
+            self.eat("SET")
+            value = self._parse_term(end_tokens=["COMMA", "ENDBRACKET"])
+            params[param] = value
+
+            if self._current() and self._current().token_type == "COMMA":  # type: ignore
+                self.eat("COMMA")
+            else:
                 break
-            param = self.eat("NAME")
-            params.append(param)
+
+        self.eat("ENDBRACKET")
         return {"type": "callfunction", "name": name, "params": params}

@@ -117,10 +117,19 @@ class Interpreter:
         self.functions[name] = {"params": params, "content": content}
 
     def _call_function(self, command):
+        print(f"command: {command}")
         name = command["name"]
         params = command["params"]
+        ast = []
 
-        self._run_command(self.functions[name]["content"][0])
+        for param in params:
+            self._run_command({"type": "set", "content": [param, params[param]]})
+
+        ast.append(self.functions[name]["content"][0])
+        print(f"ast: {ast}")
+
+        for ast_command in ast:
+            self._run_command(ast_command)
 
 
 class ReturnSignal(Exception):

@@ -1,4 +1,4 @@
-fn test(param1, param2) {
-    print("Hello from function")
+fn test(text) {
+    print(text)
 }
-test()
+test(text="Hello world 2!")
