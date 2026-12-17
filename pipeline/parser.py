@@ -70,13 +70,15 @@ class Parser:
                 case "INPUT":
                     ast.append(self._parse_input())
                 case "NAME":
-                    ast.append(self._parse_assign())
+                    ast.append(self._parse_name())
                 case "IF":
                     ast.append(self._parse_if())
                 case "WHILE":
                     ast.append(self._parse_while())
                 case "FUNCTION":
                     ast.append(self._parse_function())
+                case "None":
+                    break
                 case _:
                     raise errors.ParserError(f"Unknown token: {token}", token)
 
@@ -90,11 +92,18 @@ class Parser:
         self.eat("ENDBRACKET")
         return {"type": "print", "content": content}
 
-    def _parse_assign(self):
+    def _parse_name(self):
+        name = self.eat("NAME").content
+        current = self._current()
+        assert current
+        current = current.token_type
+        match current:
+            case "SET":
+                return self._parse_assign(name)
+            case "STARTBRACKET":
+                return self._parse_function_call(name)
 
-        name = self.eat("NAME")
-        if name:
-            name = name.content
+    def _parse_assign(self, name):
         expression = self.eat(["SET", "STARTBRACKET"])
 
         if expression.token_type == "STARTBRACKET":
@@ -211,7 +220,7 @@ class Parser:
 
     def _parse_function(self):
         self.eat("FUNCTION")
-        name = self.eat("NAME")
+        name = self.eat("NAME").content
         self.eat("STARTBRACKET")
         params = []
 
@@ -221,7 +230,8 @@ class Parser:
                 raise errors.ParserError("Function Parsing: Missing token")
             if token.token_type != "NAME":
                 break
-            self.eat("NAME")
+            param = self.eat("NAME")
+            params.append(param.content)
             token = self._current()
             if not token:
                 raise errors.ParserError("Function Parsing: Missing token")
@@ -234,4 +244,22 @@ class Parser:
         body = self.parse(stop_at="ENDBRACE")
         self.eat("ENDBRACE")
 
-        return {"type": "function", "name": name, "params": params, "content": body}
+        return {
+            "type": "definefunction",
+            "name": name,
+            "params": params,
+            "content": body,
+        }
+
+    def _parse_function_call(self, name):
+        self.eat("STARTBRACKET")
+        params = []
+        while True:
+            current = self._current()
+            assert current
+            if current.token_type == "ENDBRACKET":
+                self.eat("ENDBRACKET")
+                break
+            param = self.eat("NAME")
+            params.append(param)
+        return {"type": "callfunction", "name": name, "params": params}

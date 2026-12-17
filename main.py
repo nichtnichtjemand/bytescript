@@ -47,6 +47,11 @@ def main():
         action="store_true",
         help="Shows directly raw errors instead of parsing them.",
     )
+    arg_parser.add_argument(
+        "--logs",
+        action="store_true",
+        help="Logs tokens and AST to the console.",
+    )
 
     args = arg_parser.parse_args()
 
@@ -74,8 +79,12 @@ def main():
 
         def run():
             tokens = lexer.tokenize(args.file)
+            if args.logs:
+                print("\033[91mTokens: " + str(tokens) + "\033[0m")
             p = parser.Parser(tokens)
             ast = p.parse()
+            if args.logs:
+                print("\033[91mAST: " + str(ast) + "\033[0m")
             i = interpreter.Interpreter(ast)
             i.run()
 

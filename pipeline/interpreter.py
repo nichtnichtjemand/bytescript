@@ -5,6 +5,7 @@ class Interpreter:
     def __init__(self, ast: list, quiet: bool = False):
         self.ast = ast
         self.variables = {}
+        self.functions = {}
         self.quiet = quiet
 
     def _run_command(self, command):
@@ -19,6 +20,10 @@ class Interpreter:
                 self._if(command)
             case "while":
                 self._while(command)
+            case "definefunction":
+                self._define_function(command)
+            case "callfunction":
+                self._call_function(command)
             case _:
                 raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
@@ -104,6 +109,18 @@ class Interpreter:
         while self._evaluate_term(parsed_condition["value"]):
             for entry in content:
                 self._run_command(entry)
+
+    def _define_function(self, command):
+        name = command["name"]
+        params = command["params"]
+        content = command["content"]
+        self.functions[name] = {"params": params, "content": content}
+
+    def _call_function(self, command):
+        name = command["name"]
+        params = command["params"]
+
+        self._run_command(self.functions[name]["content"][0])
 
 
 class ReturnSignal(Exception):
