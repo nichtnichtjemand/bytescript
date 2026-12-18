@@ -1,11 +1,14 @@
 import time
 
+import keyboard
+
 from . import errors
 
 BUILTINS = {
     "print": lambda args: print(*args),
     "input": lambda args: input(args[0] if args else ""),
     "sleep": lambda args: time.sleep(args[0]),
+    "is_key_pressed": lambda args: keyboard.is_pressed(args[0]),
 }
 
 

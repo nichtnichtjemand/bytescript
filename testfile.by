@@ -1,2 +1,3 @@
-test = input("Hello")
-print(test)
+while True {
+    print(is_key_pressed("w"))
+}
