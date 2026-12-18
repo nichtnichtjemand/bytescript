@@ -25,3 +25,7 @@ class LexerError(LangError):
 
 class InterpreterError(LangError):
     pass
+
+
+class FunctionNotBuiltin(Exception):
+    pass

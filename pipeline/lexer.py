@@ -25,13 +25,11 @@ TWO_CHARS = {
     ">=": "GREATER_EQ",
 }
 KEYWORDS = {
-    "print": "PRINT",
     "False": "FALSE",
     "True": "TRUE",
     "and": "AND",
     "or": "OR",
     "not": "NOT",
-    "input": "INPUT",
     "if": "IF",
     "else": "ELSE",
     "while": "WHILE",

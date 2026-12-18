@@ -1,4 +1,4 @@
-from . import errors, tokenclass
+from . import builtins, errors, tokenclass
 
 
 class Interpreter:
@@ -12,8 +12,6 @@ class Interpreter:
         match command["type"]:
             case "set":
                 self._set(command)
-            case "print":
-                self._print(command)
             case "input":
                 self._input(command)
             case "if":
@@ -25,7 +23,10 @@ class Interpreter:
             case "callfunction":
                 self._call_function(command)
             case _:
-                raise errors.InterpreterError(f"Unknown command: {command['type']}")
+                try:
+                    builtins.eval_call(self, command)
+                except Exception:  # noqa: BLE001
+                    raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
     def run(self):
         ast = self.ast
@@ -36,11 +37,6 @@ class Interpreter:
         var_name = command["content"][0]
         value = self._evaluate_term(command["content"][1]["value"])
         self.scopes[-1][var_name] = value
-
-    def _print(self, command):
-        content = self._evaluate_term(command["content"]["value"])
-        if not self.quiet:
-            print(content)
 
     def _input(self, command):
         content = self._evaluate_term(command["value"]["value"])
@@ -120,23 +116,62 @@ class Interpreter:
         self.functions[name] = {"params": params, "content": content}
 
     def _call_function(self, command):
+        try:
+            return builtins.eval_call(self, command)
+        except errors.FunctionNotBuiltin:
+            pass
+
         name = command["name"]
         if name not in self.functions:
             raise errors.InterpreterError(f"Function '{name}' is not defined.")
 
         func_def = self.functions[name]
-        params = command["params"]
+        param_names = func_def["params"]
+        call_args = command["args"]
+
+        if len(call_args) > len(param_names):
+            raise errors.InterpreterError(
+                f"Function '{name}' takes {len(param_names)} arguments, but {len(call_args)} were given."
+            )
 
         evaluated_args = {}
-        for param_name, param_term in params.items():
-            evaluated_args[param_name] = self._evaluate_term(param_term["value"])
+        pos_index = 0
 
-        self.scopes.append({})
+        for arg in call_args:
+            val = self._evaluate_term(arg["value"]["value"])
+            arg_name = arg["name"]
 
+            if arg_name is not None:
+                if arg_name not in param_names:
+                    raise errors.InterpreterError(
+                        f"Function '{name}' got an unexpected keyword argument '{arg_name}'."
+                    )
+                if arg_name in evaluated_args:
+                    raise errors.InterpreterError(
+                        f"Function '{name}' got multiple values for argument '{arg_name}'."
+                    )
+                evaluated_args[arg_name] = val
+            else:
+                if pos_index >= len(param_names):
+                    raise errors.InterpreterError(
+                        f"Function '{name}' takes {len(param_names)} positional arguments."
+                    )
+                target_param = param_names[pos_index]
+                if target_param in evaluated_args:
+                    raise errors.InterpreterError(
+                        f"Function '{name}' got multiple values for argument '{target_param}'."
+                    )
+                evaluated_args[target_param] = val
+                pos_index += 1
+
+        missing = [p for p in param_names if p not in evaluated_args]
+        if missing:
+            raise errors.InterpreterError(
+                f"Function '{name}' missing required argument(s): {', '.join(missing)}."
+            )
+
+        self.scopes.append(evaluated_args)
         try:
-            for param_name, val in evaluated_args.items():
-                self.scopes[-1][param_name] = val
-
             for ast_command in func_def["content"]:
                 self._run_command(ast_command)
         finally:

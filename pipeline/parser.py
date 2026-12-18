@@ -11,7 +11,6 @@ ALL_TOKENS = [
     "NOT",
     "STARTBRACE",
     "ENDBRACE",
-    "PRINT",
     "FALSE",
     "TRUE",
     "AND",
@@ -64,10 +63,6 @@ class Parser:
                 self.eat("NEWLINE")
                 continue
             match token_type:
-                case "PRINT":
-                    ast.append(self._parse_print())
-                case "INPUT":
-                    ast.append(self._parse_input())
                 case "NAME":
                     ast.append(self._parse_name())
                 case "IF":
@@ -82,14 +77,6 @@ class Parser:
                     raise errors.ParserError(f"Unknown token: {token}", token)
 
         return ast
-
-    def _parse_print(self):
-        self.eat("PRINT")
-        self.eat("STARTBRACKET")
-
-        content = self._parse_term(end_tokens=["ENDBRACKET"])
-        self.eat("ENDBRACKET")
-        return {"type": "print", "content": content}
 
     def _parse_name(self):
         name = self.eat("NAME").content
@@ -150,13 +137,12 @@ class Parser:
                 break
             if current.token_type == "STARTBRACKET":
                 open += 1
+            if current.token_type == "ENDBRACKET":
+                if open == 0:
+                    break
+                open -= 1
             if end_tokens and current.token_type in end_tokens and open == 0:
                 break
-            if current.token_type == "ENDBRACKET":
-                open -= 1
-            if current.token_type == "INPUT":
-                tokens.append(self._parse_input())
-                continue
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}
@@ -165,13 +151,6 @@ class Parser:
         if expected == "ENDBRACKET" and found == "None":
             raise errors.ParserError("Bracket not closed.")
         raise errors.ParserError(f"Expected {expected}, got {found}", self._current())
-
-    def _parse_input(self):
-        self.eat("INPUT")
-        self.eat("STARTBRACKET")
-        content = self._parse_term(end_tokens=["ENDBRACKET"])
-        self.eat("ENDBRACKET")
-        return {"type": "input", "value": content}
 
     def _parse_if(self):
         self.eat("IF")
@@ -251,19 +230,35 @@ class Parser:
             "content": body,
         }
 
+    def _peek(self, offset=1) -> tokenclass.Token | None:
+        idx = self.pos + offset
+        return self.tokens[idx] if idx < len(self.tokens) else None
+
     def _parse_function_call(self, name):
         self.eat("STARTBRACKET")
-        params = {}
-        while self._current() and self._current().token_type != "ENDBRACKET":  # type: ignore
-            param = self.eat("NAME").content
-            self.eat("SET")
-            value = self._parse_term(end_tokens=["COMMA", "ENDBRACKET"])
-            params[param] = value
+        args = []
 
-            if self._current() and self._current().token_type == "COMMA":  # type: ignore
+        while (current := self._current()) and current.token_type != "ENDBRACKET":
+            arg_name = None
+            if (
+                current.token_type == "NAME"
+                and (next_tok := self._peek())
+                and next_tok.token_type == "SET"
+            ):
+                arg_name = self.eat("NAME").content
+                self.eat("SET")
+
+            value = self._parse_term(end_tokens=["COMMA", "ENDBRACKET"])
+            args.append({"name": arg_name, "value": value})
+
+            if (after := self._current()) and after.token_type == "COMMA":
                 self.eat("COMMA")
             else:
                 break
 
         self.eat("ENDBRACKET")
-        return {"type": "callfunction", "name": name, "params": params}
+        return {
+            "type": "callfunction",
+            "name": name,
+            "args": args,
+        }
