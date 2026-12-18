@@ -118,31 +118,41 @@ class Parser:
             "NOT",
             "INPUT",
             "STR",
-            "INT",
             "IS",
             "GREATER",
             "LESS",
             "GREATER_EQ",
             "LESS_EQ",
             "NOT_IS",
-            "DIV",
         ]
+        callable_tokens = ["NAME", "INPUT", "STR", "INT"]
         tokens = []
-
         open = 0
 
         while True:
             current = self._current()
             if current is None or current.token_type not in types:
                 break
+
+            # Detect nested function call: e.g., input(...) or my_func(...)
+            if (
+                current.token_type in callable_tokens
+                and (next_tok := self._peek())
+                and next_tok.token_type == "STARTBRACKET"
+            ):
+                func_name = self.eat(callable_tokens).content
+                tokens.append(self._parse_function_call(func_name))
+                continue
+
             if current.token_type == "STARTBRACKET":
                 open += 1
-            if current.token_type == "ENDBRACKET":
+            elif current.token_type == "ENDBRACKET":
                 if open == 0:
                     break
                 open -= 1
-            if end_tokens and current.token_type in end_tokens and open == 0:
+            elif end_tokens and current.token_type in end_tokens and open == 0:
                 break
+
             tokens.append(self.eat(types))
 
         return {"type": "term", "value": tokens}

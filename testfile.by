@@ -1,4 +1,2 @@
-fn test(arg1, arg2) {
-    print(arg1 + arg2)
-}
-test(arg1="Hi", arg2="Hi too")
+test = input("Hello")
+print(test)

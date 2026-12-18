@@ -12,8 +12,6 @@ class Interpreter:
         match command["type"]:
             case "set":
                 self._set(command)
-            case "input":
-                self._input(command)
             case "if":
                 self._if(command)
             case "while":
@@ -38,20 +36,18 @@ class Interpreter:
         value = self._evaluate_term(command["content"][1]["value"])
         self.scopes[-1][var_name] = value
 
-    def _input(self, command):
-        content = self._evaluate_term(command["value"]["value"])
-        return input(content)
-
-    def _evaluate_term(self, tokens: list[tokenclass.Token]):
+    def _evaluate_term(self, tokens: list):
         term_parts = []
         token = tokenclass.Token("UNKNOWN", "UNKNOWN")
 
         for item in tokens:
-            if isinstance(item, dict) and item.get("type") == "input":
-                user_input = self._input(item)
-                term_parts.append(repr(user_input))
-                term_parts.append(" ")
-                continue
+            if isinstance(item, dict):
+                if item.get("type") == "callfunction":
+                    result = self._call_function(item)
+                    term_parts.append(repr(result))
+                    term_parts.append(" ")
+                    continue
+                raise errors.InterpreterError(f"Unknown term node: {item.get('type')}")
 
             token = item
             if token.token_type == "NAME":
