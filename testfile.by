@@ -1,3 +1,5 @@
 while True {
-    print(is_key_pressed("w"))
+    if is_key_pressed("w") {
+        exit("hi")
+    }
 }

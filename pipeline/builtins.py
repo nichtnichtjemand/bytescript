@@ -1,3 +1,4 @@
+import sys
 import time
 
 import keyboard
@@ -9,6 +10,7 @@ BUILTINS = {
     "input": lambda args: input(args[0] if args else ""),
     "sleep": lambda args: time.sleep(args[0]),
     "is_key_pressed": lambda args: keyboard.is_pressed(args[0]),
+    "exit": lambda args: sys.exit(args),
 }
 
 
