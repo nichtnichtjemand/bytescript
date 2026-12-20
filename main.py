@@ -98,7 +98,7 @@ def main():
                 i = interpreter.Interpreter(ast)
                 i.run()
             except Exception as e:  # noqa: BLE001
-                print(f"Error: {e}")
+                print(f"\033[1;31m{e.__class__.__name__}\033[0m: {e}")
 
     else:
         print("Please drag and drop a .by file onto this executable to run it.")
