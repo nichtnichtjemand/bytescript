@@ -22,7 +22,7 @@ These parameters are available:
 - `--nopause`: Doesn't use input() when program ends
 - `--registerfileextension`: Registers .by in Windows Registry so it opens the interpreter automatically when opening a .by file
 
-## Example
+## Syntax
 ```python
 # This is a comment which gets ignored
 # Define a variable
@@ -40,8 +40,26 @@ print(expression)
 boolean = (not True or False) or False or True
 print(boolean)
 # Output: True
+
+# While loop
+while True {
+    print("Hello!")
+}
+# Condition
+if True == True {
+    print("True is True!")
+}
+else {
+    print("True is not True!")
+}
+
+# Imports
+use myscript # This is importing another file called myscript.by from the working directory and registering it's functions
+myscript.myfunction("Hi!")
+
+
 ```
-Feel free to experiment and see what else it can do!
+Experiment and see what else it can do!
 
 ## Contributing
 Feel free to create issues or PRs when finding a bug or something else, every contribution is appreciated!
