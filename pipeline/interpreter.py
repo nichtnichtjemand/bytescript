@@ -47,6 +47,16 @@ class Interpreter:
         term_parts = []
         token = tokenclass.Token("UNKNOWN", "UNKNOWN")
 
+        if len(tokens) == 1 and not isinstance(tokens[0], dict):
+            tok = tokens[0]
+            if tok.token_type == "NAME":
+                for scope in reversed(self.scopes):
+                    if tok.content in scope:
+                        return scope[tok.content]
+                raise errors.InterpreterError(
+                    f"Variable '{tok.content}' is not defined.", tok
+                )
+
         for item in tokens:
             if isinstance(item, dict):
                 if item.get("type") == "callfunction":
