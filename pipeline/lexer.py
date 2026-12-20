@@ -18,6 +18,7 @@ SINGLE_CHARS = {
     ">": "GREATER",
     ",": "COMMA",
     ".": "DOT",
+    "%": "MODULO",
 }
 TWO_CHARS = {
     "==": "IS",

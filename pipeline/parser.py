@@ -30,6 +30,7 @@ ALL_TOKENS = [
     "USE",
     "DOT",
     "RETURN",
+    "MODULO",
 ]
 
 
@@ -129,6 +130,7 @@ class Parser:
             "GREATER_EQ",
             "LESS_EQ",
             "NOT_IS",
+            "MODULO",
         ]
         callable_tokens = ["NAME"]
         tokens = []

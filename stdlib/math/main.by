@@ -40,14 +40,7 @@ fn sign(x) {
 }
 
 fn mod(a, b) {
-    if b == 0 {
-        return 0
-    }
-    res = a
-    while res >= b {
-        res = res - b
-    }
-    return res
+    return a % b
 }
 
 fn div_int(a, b) {
