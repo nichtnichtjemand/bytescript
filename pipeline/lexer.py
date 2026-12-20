@@ -33,8 +33,6 @@ KEYWORDS = {
     "if": "IF",
     "else": "ELSE",
     "while": "WHILE",
-    "str": "STR",
-    "int": "INT",
     "fn": "FUNCTION",
 }
 

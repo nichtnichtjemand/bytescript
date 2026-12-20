@@ -15,9 +15,6 @@ ALL_TOKENS = [
     "TRUE",
     "AND",
     "OR",
-    "INPUT",
-    "STR",
-    "INT",
     "IF",
     "ELSE",
     "NEWLINE",
@@ -102,7 +99,6 @@ class Parser:
 
     def _parse_term(self, end_tokens=None):
         types = [
-            "INT",
             "NAME",
             "STRING",
             "TRUE",
@@ -125,7 +121,7 @@ class Parser:
             "LESS_EQ",
             "NOT_IS",
         ]
-        callable_tokens = ["NAME", "INPUT", "STR", "INT"]
+        callable_tokens = ["NAME"]
         tokens = []
         open = 0
 

@@ -20,6 +20,8 @@ BUILTINS = {
         "args": [0, 1],
         "code": lambda args: sys.exit(args[0]) if args else sys.exit(),
     },
+    "int": {"args": [1, 1], "code": lambda args: int(args[0])},
+    "str": {"args": [1, 1], "code": lambda args: str(args[0])},
 }
 
 
