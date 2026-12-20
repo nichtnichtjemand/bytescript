@@ -1,0 +1,78 @@
+fn split(text, sep) {
+
+}fn split(text, sep) {
+    result = list()
+    if sep == "" {
+        i = 0
+        while i < len(text) {
+            push(result, get(text, i))
+            i = i + 1
+        }
+        return result
+    }
+
+    current = ""
+    i = 0
+    sep_len = len(sep)
+    text_len = len(text)
+
+    while i < text_len {
+        match = True
+        if i + sep_len <= text_len {
+            j = 0
+            while j < sep_len {
+                if get(text, i + j) != get(sep, j) {
+                    match = False
+                }
+                j = j + 1
+            }
+        } else {
+            match = False
+        }
+
+        if match {
+            push(result, current)
+            current = ""
+            i = i + sep_len
+        } else {
+            current = current + get(text, i)
+            i = i + 1
+        }
+    }
+
+    push(result, current)
+    return result
+}
+
+fn join(lst, sep) {
+    res = ""
+    i = 0
+    total = len(lst)
+    while i < total {
+        res = res + str(get(lst, i))
+        if i < total - 1 {
+            res = res + sep
+        }
+        i = i + 1
+    }
+    return res
+}
+
+fn startswith(text, prefix) {
+    if len(prefix) > len(text) {
+        return False
+    }
+    i = 0
+    while i < len(prefix) {
+        if get(text, i) != get(prefix, i) {
+            return False
+        }
+        i = i + 1
+    }
+    return True
+}
+
+fn replace(text, old, new) {
+    parts = split(text, old)
+    return join(parts, new)
+}

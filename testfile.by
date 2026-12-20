@@ -1,2 +1,5 @@
-use math
-print(math.random(4, 5, 100))
+use strings
+
+text = "hi, hi2, hi4"
+new = strings.split(text, ", ")
+print(new)
