@@ -57,7 +57,13 @@ else {
 use myscript # This is importing another file called myscript.by from the working directory and registering it's functions
 myscript.myfunction("Hi!")
 
+# Define a function
+fn myfunction(arg1, arg2) {
+    return arg1 + arg2
+}
 
+# Call a function
+myfunction(2, 4)
 ```
 Experiment and see what else it can do!
 
