@@ -151,10 +151,10 @@ def set_console_icon() -> None:
         user32 = ctypes.windll.user32
 
         kernel32.GetConsoleWindow.restype = wintypes.HWND
-        kernel32.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+        kernel32.GetModuleHandleW.argtypes = [ctypes.c_wchar_p]
         kernel32.GetModuleHandleW.restype = wintypes.HMODULE
 
-        user32.LoadIconW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR]
+        user32.LoadIconW.argtypes = [wintypes.HINSTANCE, ctypes.c_wchar_p]
         user32.LoadIconW.restype = wintypes.HICON
         user32.SendMessageW.argtypes = [
             wintypes.HWND,
@@ -172,7 +172,8 @@ def set_console_icon() -> None:
 
         hicon = None
         for res_id in (1, 101):
-            hicon = user32.LoadIconW(hinstance, ctypes.cast(res_id, wintypes.LPCWSTR))
+            res_ptr = ctypes.cast(ctypes.c_void_p(res_id), ctypes.c_wchar_p)
+            hicon = user32.LoadIconW(hinstance, res_ptr)
             if hicon:
                 break
 
