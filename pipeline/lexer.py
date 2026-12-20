@@ -110,4 +110,5 @@ def tokenize(path: Path | None = None, code: str | None = None) -> list[Token]:
         tokens.append(Token("UNKNOWN", char, line))
         i += 1
 
+    tokens.append(Token("EOF", "EOF", line))
     return tokens

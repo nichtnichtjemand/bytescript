@@ -79,7 +79,7 @@ class Parser:
                     ast.append(self._parse_use())
                 case "RETURN":
                     ast.append(self._parse_return())
-                case "None":
+                case "EOF":
                     break
                 case _:
                     raise errors.ParserError(f"Unknown token: {token}", token)
