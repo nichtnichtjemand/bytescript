@@ -1,5 +1,2 @@
-while True {
-    if is_key_pressed("w") {
-        exit("hi")
-    }
-}
+exit()
+print("never seen")

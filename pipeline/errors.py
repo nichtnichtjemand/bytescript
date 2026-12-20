@@ -29,3 +29,7 @@ class InterpreterError(LangError):
 
 class FunctionNotBuiltin(Exception):
     pass
+
+
+class ArgumentError(InterpreterError):
+    pass
