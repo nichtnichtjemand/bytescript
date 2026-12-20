@@ -27,6 +27,9 @@ ALL_TOKENS = [
     "GREATER_EQ",
     "LESS_EQ",
     "WHILE",
+    "USE",
+    "DOT",
+    "RETURN",
 ]
 
 
@@ -35,8 +38,8 @@ class Parser:
         self.tokens = tokens
         self.pos = 0
 
-    def _current(self) -> tokenclass.Token | None:
-        return self.tokens[self.pos] if self.pos < len(self.tokens) else None
+    def _current(self) -> tokenclass.Token:
+        return self.tokens[self.pos]
 
     def eat(self, expected: list | str):
         if isinstance(expected, str):
@@ -51,8 +54,11 @@ class Parser:
     def parse(self, stop_at=None):
         ast = []
 
-        while self._current() is not None:
-            token = self._current()
+        while True:
+            try:
+                token = self._current()
+            except IndexError:
+                break
             token_type = token.token_type if token else None
             if token_type == stop_at:
                 break
@@ -68,6 +74,10 @@ class Parser:
                     ast.append(self._parse_while())
                 case "FUNCTION":
                     ast.append(self._parse_function())
+                case "USE":
+                    ast.append(self._parse_use())
+                case "RETURN":
+                    ast.append(self._parse_return())
                 case "None":
                     break
                 case _:
@@ -83,7 +93,7 @@ class Parser:
         match current:
             case "SET":
                 return self._parse_assign(name)
-            case "STARTBRACKET":
+            case "STARTBRACKET" | "DOT":
                 return self._parse_function_call(name)
 
     def _parse_assign(self, name):
@@ -101,6 +111,7 @@ class Parser:
         types = [
             "NAME",
             "STRING",
+            "INT",
             "TRUE",
             "FALSE",
             "STARTBRACKET",
@@ -112,8 +123,6 @@ class Parser:
             "AND",
             "OR",
             "NOT",
-            "INPUT",
-            "STR",
             "IS",
             "GREATER",
             "LESS",
@@ -130,7 +139,6 @@ class Parser:
             if current is None or current.token_type not in types:
                 break
 
-            # Detect nested function call: e.g., input(...) or my_func(...)
             if (
                 current.token_type in callable_tokens
                 and (next_tok := self._peek())
@@ -241,7 +249,14 @@ class Parser:
         return self.tokens[idx] if idx < len(self.tokens) else None
 
     def _parse_function_call(self, name):
-        self.eat("STARTBRACKET")
+        if self._current().token_type == "STARTBRACKET":
+            self.eat("STARTBRACKET")
+        elif self._current().token_type == "DOT":
+            self.eat("DOT")
+            second_name = self.eat("NAME").content
+            return self._parse_function_call(f"{name}.{second_name}")
+        else:
+            raise errors.ParserError(f"Unknown function call token: {self._current()}")
         args = []
 
         while (current := self._current()) and current.token_type != "ENDBRACKET":
@@ -268,3 +283,13 @@ class Parser:
             "name": name,
             "args": args,
         }
+
+    def _parse_use(self):
+        self.eat("USE")
+        name = self.eat("NAME").content
+        return {"type": "use", "name": name}
+
+    def _parse_return(self):
+        self.eat("RETURN")
+        term = self._parse_term()
+        return {"type": "return", "value": term}

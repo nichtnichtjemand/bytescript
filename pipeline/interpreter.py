@@ -1,4 +1,6 @@
-from . import builtins, errors, tokenclass
+from pathlib import Path
+
+from . import builtins, errors, lexer, parser, tokenclass
 
 
 class Interpreter:
@@ -20,10 +22,15 @@ class Interpreter:
                 self._define_function(command)
             case "callfunction":
                 self._call_function(command)
+            case "use":
+                self._use(command)
+            case "return":
+                value = self._evaluate_term(command["value"]["value"])
+                raise ReturnSignal(value)
             case _:
                 try:
                     builtins.eval_call(self, command)
-                except Exception:  # noqa: BLE001
+                except errors.FunctionNotBuiltin:
                     raise errors.InterpreterError(f"Unknown command: {command['type']}")
 
     def run(self):
@@ -170,8 +177,23 @@ class Interpreter:
         try:
             for ast_command in func_def["content"]:
                 self._run_command(ast_command)
+        except ReturnSignal as return_signal:
+            return return_signal.value
         finally:
             self.scopes.pop()
+
+    def _use(self, command):
+        name = command["name"]
+        tokens = lexer.tokenize(Path(f"{name}.by"))
+        p = parser.Parser(tokens)
+        ast = p.parse()
+        i = self.__class__(ast)
+        i.run()
+        for function in i.functions:
+            self.functions[f"{name}.{function}"] = {
+                "params": i.functions[function]["params"],
+                "content": i.functions[function]["content"],
+            }
 
 
 class ReturnSignal(Exception):

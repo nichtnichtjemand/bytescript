@@ -1,1 +1,3 @@
-print(int(str("4")))
+fn doprint(text) {
+    print(text)
+}

@@ -17,6 +17,7 @@ SINGLE_CHARS = {
     "<": "LESS",
     ">": "GREATER",
     ",": "COMMA",
+    ".": "DOT",
 }
 TWO_CHARS = {
     "==": "IS",
@@ -34,6 +35,8 @@ KEYWORDS = {
     "else": "ELSE",
     "while": "WHILE",
     "fn": "FUNCTION",
+    "use": "USE",
+    "return": "RETURN",
 }
 
 

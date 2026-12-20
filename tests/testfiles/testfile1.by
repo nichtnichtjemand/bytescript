@@ -1,1 +1,4 @@
-print("Hello from testfile1")
+fn add(number1, number2) {
+    return number1 + number2
+}
+print(add(2, 5))
