@@ -1,2 +1,2 @@
 use math
-print(math.abs(-4))
+print(math.random(4, 5, 6))

@@ -126,7 +126,11 @@ class Interpreter:
         name = command["name"]
         params = command["params"]
         content = command["content"]
-        self.functions[name] = {"params": params, "content": content}
+        self.functions[name] = {
+            "params": params,
+            "content": content,
+            "context": self.functions,
+        }
 
     def _call_function(self, command):
         try:
@@ -184,12 +188,16 @@ class Interpreter:
             )
 
         self.scopes.append(evaluated_args)
+        previous_functions = self.functions
+        self.functions = func_def.get("context", self.functions)
+
         try:
             for ast_command in func_def["content"]:
                 self._run_command(ast_command)
         except ReturnSignal as return_signal:
             return return_signal.value
         finally:
+            self.functions = previous_functions
             self.scopes.pop()
 
     def _use(self, command):
@@ -200,13 +208,10 @@ class Interpreter:
             tokens = lexer.tokenize(Path(f"stdlib/{name}/main.by"))
         p = parser.Parser(tokens)
         ast = p.parse()
-        i = self.__class__(ast)
+        i = self.__class__(ast, quiet=self.quiet)
         i.run()
-        for function in i.functions:
-            self.functions[f"{name}.{function}"] = {
-                "params": i.functions[function]["params"],
-                "content": i.functions[function]["content"],
-            }
+        for func_name, func_def in i.functions.items():
+            self.functions[f"{name}.{func_name}"] = func_def
 
 
 class ReturnSignal(Exception):
