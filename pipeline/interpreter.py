@@ -194,7 +194,10 @@ class Interpreter:
 
     def _use(self, command):
         name = command["name"]
-        tokens = lexer.tokenize(Path(f"{name}.by"))
+        try:
+            tokens = lexer.tokenize(Path(f"{name}.by"))
+        except FileNotFoundError:
+            tokens = lexer.tokenize(Path(f"stdlib/{name}/main.by"))
         p = parser.Parser(tokens)
         ast = p.parse()
         i = self.__class__(ast)

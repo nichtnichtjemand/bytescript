@@ -1,1 +1,2 @@
-raise("hi")
+use math
+print(math.abs(-4))

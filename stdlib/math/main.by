@@ -1,0 +1,98 @@
+fn abs(x) {
+    if x < 0 {
+        return 0 - x
+    }
+    return x
+}
+
+fn min(a, b) {
+    if a < b {
+        return a
+    }
+    return b
+}
+
+fn max(a, b) {
+    if a > b {
+        return a
+    }
+    return b
+}
+
+fn clamp(val, low, high) {
+    if val < low {
+        return low
+    }
+    if val > high {
+        return high
+    }
+    return val
+}
+
+fn sign(x) {
+    if x > 0 {
+        return 1
+    }
+    if x < 0 {
+        return -1
+    }
+    return 0
+}
+
+fn mod(a, b) {
+    if b == 0 {
+        return 0
+    }
+    res = a
+    while res >= b {
+        res = res - b
+    }
+    return res
+}
+
+fn div_int(a, b) {
+    if b == 0 {
+        return 0
+    }
+    count = 0
+    rem = a
+    while rem >= b {
+        rem = rem - b
+        count = count + 1
+    }
+    return count
+}
+
+fn pow(base, exp) {
+    if exp < 0 {
+        return 0
+    }
+    res = 1
+    i = 0
+    while i < exp {
+        res = res * base
+        i = i + 1
+    }
+    return res
+}
+
+fn sqrt_int(n) {
+    if n <= 0 {
+        return 0
+    }
+    i = 1
+    while (i + 1) * (i + 1) <= n {
+        i = i + 1
+    }
+    return i
+}
+
+fn is_even(n) {
+    return mod(abs(n), 2) == 0
+}
+
+fn random(seed, min_val, max_val) {
+    next_seed = mod(seed * 1103515245 + 12345, 2147483647)
+    span = max_val - min_val + 1
+    return min_val + mod(next_seed, span)
+}

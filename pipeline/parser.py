@@ -142,7 +142,7 @@ class Parser:
             if (
                 current.token_type in callable_tokens
                 and (next_tok := self._peek())
-                and next_tok.token_type == "STARTBRACKET"
+                and next_tok.token_type in ["STARTBRACKET", "DOT"]
             ):
                 func_name = self.eat(callable_tokens).content
                 tokens.append(self._parse_function_call(func_name))
