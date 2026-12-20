@@ -54,7 +54,7 @@ else {
 }
 
 # Imports
-use myscript # This is importing another file called myscript.by from the working directory and registering it's functions
+use myscript # This is importing another file called myscript.by from the working directory and registering its functions
 myscript.myfunction("Hi!")
 
 # Define a function
